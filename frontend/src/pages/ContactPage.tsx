@@ -59,7 +59,7 @@ export default function ContactPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-900 py-12 px-6">
+        <div className="min-h-screen bg-gray-50 py-12 px-6">
             <div className="max-w-5xl mx-auto">
                 {/* Back Link */}
                 <Link
@@ -130,7 +130,7 @@ export default function ContactPage() {
 
                     {/* Contact Form */}
                     <div className="lg:col-span-2">
-                        <div className="bg-gray-800/50 border border-gray-700 rounded-2xl p-8">
+                        <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
                             {isSuccess ? (
                                 <div className="text-center py-8">
                                     <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4">

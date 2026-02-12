@@ -46,9 +46,9 @@ const queryClient = new QueryClient();
 // 404 Page component
 function NotFoundPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-900">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="text-center">
-        <h1 className="text-6xl font-bold text-white">404</h1>
+        <h1 className="text-6xl font-bold text-gray-900">404</h1>
         <p className="mt-4 text-xl text-gray-400">Page not found</p>
         <a href="/dashboard" className="mt-6 inline-block text-indigo-400 hover:text-indigo-300">
           Go to Dashboard
@@ -84,7 +84,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <Router>
         <ToastContainer />
-        <div className="min-h-screen bg-gray-900">
+        <div className="min-h-screen bg-gray-50">
           <Routes>
             {/* Public Pages (No Auth Required) */}
             <Route path="/terms" element={<TermsOfServicePage />} />

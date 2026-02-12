@@ -35,7 +35,7 @@ function getNotificationIcon(type: Notification['type']) {
 
 // Get background color for notification type
 function getNotificationBg(type: Notification['type'], read: boolean) {
-    if (read) return 'bg-gray-800/50';
+    if (read) return 'bg-gray-100';
 
     switch (type) {
         case 'error':
@@ -66,7 +66,7 @@ function NotificationItem({ notification, onMarkRead, onRemove }: NotificationIt
                 </div>
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                        <p className={`text-sm font-medium ${notification.read ? 'text-gray-400' : 'text-gray-200'}`}>
+                        <p className={`text-sm font-medium ${notification.read ? 'text-gray-500' : 'text-gray-900'}`}>
                             {notification.title}
                         </p>
                         <span className="text-xs text-gray-500 whitespace-nowrap">
@@ -143,7 +143,7 @@ export default function NotificationBell() {
             {/* Bell Button */}
             <button
                 onClick={handleOpen}
-                className="relative p-2 text-gray-400 hover:text-gray-200 hover:bg-gray-700 rounded-full transition-colors"
+                className="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors"
                 aria-label={`Notifications ${unreadCount > 0 ? `(${unreadCount} unread)` : ''}`}
             >
                 <Bell className="w-5 h-5" />
@@ -156,15 +156,15 @@ export default function NotificationBell() {
 
             {/* Dropdown */}
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-96 bg-gray-800 border border-gray-700 rounded-xl shadow-xl z-50 overflow-hidden">
+                <div className="absolute right-0 mt-2 w-96 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden">
                     {/* Header */}
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700 bg-gray-900/50">
-                        <h3 className="text-sm font-semibold text-white">Notifications</h3>
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-gray-50">
+                        <h3 className="text-sm font-semibold text-gray-900">Notifications</h3>
                         <div className="flex items-center gap-2">
                             {unreadCount > 0 && (
                                 <button
                                     onClick={markAllAsRead}
-                                    className="flex items-center gap-1 px-2 py-1 text-xs text-gray-400 hover:text-gray-200 hover:bg-gray-700 rounded transition-colors"
+                                    className="flex items-center gap-1 px-2 py-1 text-xs text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
                                     title="Mark all as read"
                                 >
                                     <CheckCheck className="w-4 h-4" />
@@ -206,7 +206,7 @@ export default function NotificationBell() {
 
                     {/* Footer */}
                     {notifications.length > 0 && (
-                        <div className="px-4 py-2 border-t border-gray-700 bg-gray-900/50">
+                        <div className="px-4 py-2 border-t border-gray-200 bg-gray-50">
                             <p className="text-xs text-gray-500 text-center">
                                 Showing {notifications.length} notification{notifications.length !== 1 ? 's' : ''}
                             </p>

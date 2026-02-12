@@ -199,7 +199,7 @@ export default function TutoringSessionsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+      <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Search */}
           <div className="relative">
@@ -210,7 +210,7 @@ export default function TutoringSessionsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search courses by title, description, or subject"
-              className="w-full pl-10 pr-4 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
@@ -221,7 +221,7 @@ export default function TutoringSessionsPage() {
               value={filterSubject}
               onChange={(e) => setFilterSubject(e.target.value)}
               aria-label="Filter courses by subject"
-              className="w-full pl-10 pr-4 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer"
+              className="w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer"
             >
               <option value="all">All Subjects</option>
               {subjects.map(subject => (
@@ -234,17 +234,17 @@ export default function TutoringSessionsPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4" role="region" aria-label="Course statistics">
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <div className="text-gray-300 text-sm" id="stat-courses">Available Courses</div>
-          <div className="text-2xl font-bold text-white mt-1" aria-labelledby="stat-courses">{publishedCourses.length}</div>
+        <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
+          <div className="text-gray-600 text-sm" id="stat-courses">Available Courses</div>
+          <div className="text-2xl font-bold text-gray-900 mt-1" aria-labelledby="stat-courses">{publishedCourses.length}</div>
         </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <div className="text-gray-300 text-sm" id="stat-subjects">Subjects</div>
-          <div className="text-2xl font-bold text-indigo-400 mt-1" aria-labelledby="stat-subjects">{subjects.length}</div>
+        <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
+          <div className="text-gray-600 text-sm" id="stat-subjects">Subjects</div>
+          <div className="text-2xl font-bold text-indigo-600 mt-1" aria-labelledby="stat-subjects">{subjects.length}</div>
         </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <div className="text-gray-300 text-sm" id="stat-students">Total Students</div>
-          <div className="text-2xl font-bold text-green-400 mt-1" aria-labelledby="stat-students">
+        <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
+          <div className="text-gray-600 text-sm" id="stat-students">Total Students</div>
+          <div className="text-2xl font-bold text-green-600 mt-1" aria-labelledby="stat-students">
             {publishedCourses.reduce((sum, c) => sum + (c.student_count || 0), 0)}
           </div>
         </div>
@@ -257,9 +257,9 @@ export default function TutoringSessionsPage() {
           <p className="mt-4 text-gray-400">Loading courses...</p>
         </div>
       ) : filteredCourses.length === 0 ? (
-        <div className="bg-gray-800 rounded-lg p-12 text-center border border-gray-700">
-          <GraduationCap className="h-16 w-16 text-gray-600 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-white mb-2">No courses available</h3>
+        <div className="bg-white rounded-lg p-12 text-center border border-gray-200 shadow-sm">
+          <GraduationCap className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+          <h3 className="text-xl font-semibold text-gray-900 mb-2">No courses available</h3>
           <p className="text-gray-400 mb-6">
             {searchQuery || filterSubject !== 'all'
               ? 'Try adjusting your filters'
@@ -275,7 +275,7 @@ export default function TutoringSessionsPage() {
             return (
               <div
                 key={course.id}
-                className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden"
+                className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm"
               >
                 {/* Course Header */}
                 <div className="p-6 border-b border-gray-700">
@@ -320,7 +320,7 @@ export default function TutoringSessionsPage() {
                       {availableChapters.map((chapter) => (
                         <div
                           key={chapter.id}
-                          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-gray-900 rounded-lg border border-gray-700 hover:border-indigo-500 transition-all"
+                          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-indigo-500 transition-all"
                         >
                           <div className="flex items-center gap-4 flex-1 w-full">
                             {/* Status Icon */}

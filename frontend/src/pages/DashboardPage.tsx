@@ -59,7 +59,7 @@ function QuickActionCard({
   return (
     <Link
       to={href}
-      className="group flex items-center gap-4 p-4 bg-gray-800/50 border border-gray-700 rounded-xl hover:border-gray-600 hover:bg-gray-800/70 transition-all"
+      className="group flex items-center gap-4 p-4 bg-white border border-gray-200 rounded-xl hover:border-gray-300 hover:bg-gray-50 transition-all shadow-sm"
     >
       <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${color}`}>
         <Icon className="w-6 h-6 text-white" />
@@ -90,7 +90,7 @@ function StatCard({
   changeType: 'positive' | 'negative';
 }) {
   return (
-    <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-5 hover:border-gray-600 transition-colors">
+    <div className="bg-white border border-gray-200 rounded-xl p-5 hover:border-gray-300 transition-colors shadow-sm">
       <div className="flex items-center justify-between">
         <div className="w-10 h-10 bg-indigo-500/20 rounded-lg flex items-center justify-center">
           <Icon className="w-5 h-5 text-indigo-400" />
@@ -122,7 +122,7 @@ function ActivityItem({
   time: string;
 }) {
   return (
-    <div className="flex items-start gap-4 p-4 hover:bg-gray-800/30 rounded-lg transition-colors">
+    <div className="flex items-start gap-4 p-4 hover:bg-gray-50 rounded-lg transition-colors">
       <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${color}`}>
         <Icon className="w-5 h-5 text-white" />
       </div>
@@ -346,9 +346,9 @@ export default function DashboardPage() {
       {/* Activity Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Activity */}
-        <div className="bg-gray-800/50 border border-gray-700 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-700">
-            <h3 className="text-lg font-semibold text-white">Recent Activity</h3>
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="px-6 py-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-900">Recent Activity</h3>
           </div>
           <div className="divide-y divide-gray-700/50">
             <ActivityItem
@@ -388,9 +388,9 @@ export default function DashboardPage() {
         </div>
 
         {/* AI Usage Summary */}
-        <div className="bg-gray-800/50 border border-gray-700 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-700">
-            <h3 className="text-lg font-semibold text-white">AI Usage This Month</h3>
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="px-6 py-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-900">AI Usage This Month</h3>
           </div>
           <div className="p-6 space-y-4">
             {/* Usage Bar - Calls */}

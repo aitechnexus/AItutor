@@ -191,7 +191,7 @@ export default function CourseCreationPage() {
       {/* Progress Modal */}
       {isGenerating && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="bg-gray-800 border border-gray-700 rounded-2xl p-8 max-w-md w-full mx-4">
+          <div className="bg-white border border-gray-200 rounded-2xl p-8 max-w-md w-full mx-4 shadow-xl">
             <div className="text-center">
               <div className="w-16 h-16 bg-indigo-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Loader2 className="w-8 h-8 text-indigo-400 animate-spin" />
@@ -227,7 +227,7 @@ export default function CourseCreationPage() {
       {/* Cost Estimate Modal */}
       {showCostEstimate && !isGenerating && estimatedCost !== null && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="bg-gray-800 border border-gray-700 rounded-2xl p-8 max-w-md w-full mx-4">
+          <div className="bg-white border border-gray-200 rounded-2xl p-8 max-w-md w-full mx-4 shadow-xl">
             <div className="text-center">
               <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                 <DollarSign className="w-8 h-8 text-emerald-400" />
@@ -265,7 +265,7 @@ export default function CourseCreationPage() {
         <p className="text-gray-400">Generate AI-powered educational content aligned with curriculum standards</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-gray-800 rounded-lg p-6 space-y-6">
+      <form onSubmit={handleSubmit} className="bg-white rounded-lg p-6 space-y-6 border border-gray-200 shadow-sm">
         {/* Course Title */}
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -420,7 +420,7 @@ export default function CourseCreationPage() {
             type="button"
             onClick={handleCancel}
             disabled={isGenerating}
-            className="px-6 py-3 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
+            className="px-6 py-3 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 disabled:cursor-not-allowed text-gray-900 font-medium rounded-lg transition-colors"
           >
             Cancel
           </button>

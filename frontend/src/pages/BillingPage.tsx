@@ -197,7 +197,7 @@ function InvoiceRow({ invoice }: { invoice: Invoice }) {
     };
 
     return (
-        <div className="flex items-center justify-between p-4 bg-gray-900/50 rounded-lg">
+        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
             <div className="flex items-center gap-4">
                 <FileText className="w-5 h-5 text-gray-500" />
                 <div>
@@ -274,7 +274,7 @@ export default function BillingPage() {
     const currentPlan = subscription?.plan || 'starter';
 
     return (
-        <div className="min-h-screen bg-gray-900 p-6">
+        <div className="min-h-screen bg-gray-50 p-6">
             <div className="max-w-6xl mx-auto">
                 {/* Header */}
                 <div className="mb-8">
@@ -291,7 +291,7 @@ export default function BillingPage() {
                 )}
 
                 {/* Current Subscription Card */}
-                <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-6 mb-8">
+                <div className="bg-white border border-gray-200 rounded-xl p-6 mb-8 shadow-sm">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                             <div className="flex items-center gap-3 mb-2">
@@ -351,8 +351,8 @@ export default function BillingPage() {
                 </div>
 
                 {/* Billing History */}
-                <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-6">
-                    <h2 className="text-xl font-semibold text-white mb-4">Billing History</h2>
+                <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                    <h2 className="text-xl font-semibold text-gray-900 mb-4">Billing History</h2>
                     {invoices.length > 0 ? (
                         <div className="space-y-3">
                             {invoices.map((invoice) => (

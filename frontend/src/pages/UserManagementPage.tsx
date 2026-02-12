@@ -87,7 +87,7 @@ function UserModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 max-w-md w-full mx-4">
+      <div className="bg-white border border-gray-200 rounded-xl p-6 max-w-md w-full mx-4 shadow-xl">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-semibold text-white">
             {user ? 'Edit User' : 'Add New User'}
@@ -102,7 +102,7 @@ function UserModal({
             <label className="block text-sm font-medium text-gray-300 mb-1">Full Name</label>
             <input
               {...register('full_name')}
-              className="w-full px-4 py-2.5 bg-gray-900/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-indigo-500"
+              className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:border-indigo-500"
               placeholder="John Doe"
             />
             {errors.full_name && (
@@ -115,7 +115,7 @@ function UserModal({
             <input
               {...register('email')}
               type="email"
-              className="w-full px-4 py-2.5 bg-gray-900/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-indigo-500"
+              className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:border-indigo-500"
               placeholder="john@example.com"
               disabled={!!user}
             />

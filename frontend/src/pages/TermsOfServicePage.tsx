@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 
 export default function TermsOfServicePage() {
     return (
-        <div className="min-h-screen bg-gray-900 py-12 px-6">
+        <div className="min-h-screen bg-gray-50 py-12 px-6">
             <div className="max-w-4xl mx-auto">
                 {/* Back Link */}
                 <Link
@@ -14,9 +14,9 @@ export default function TermsOfServicePage() {
                     Back to Home
                 </Link>
 
-                <div className="bg-gray-800/50 border border-gray-700 rounded-2xl p-8 md:p-12">
-                    <h1 className="text-3xl font-bold text-white mb-2">Terms of Service</h1>
-                    <p className="text-gray-400 mb-8">Last updated: February 6, 2026</p>
+                <div className="bg-white border border-gray-200 rounded-2xl p-8 md:p-12 shadow-sm">
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2">Terms of Service</h1>
+                    <p className="text-gray-600 mb-8">Last updated: February 6, 2026</p>
 
                     <div className="prose prose-invert prose-gray max-w-none">
                         <section className="mb-8">

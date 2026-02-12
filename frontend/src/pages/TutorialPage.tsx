@@ -112,7 +112,7 @@ export default function TutorialPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-indigo-500 mx-auto mb-4"></div>
           <p className="text-xl text-gray-300">Connecting to AI Tutor...</p>
@@ -127,9 +127,9 @@ export default function TutorialPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 flex flex-col">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Header */}
-      <div className="bg-gray-800 border-b border-gray-700 px-6 py-4">
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-white">{session.courseName}</h1>
@@ -183,7 +183,7 @@ export default function TutorialPage() {
           <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-4">
             <button
               onClick={() => setIsMuted(!isMuted)}
-              className="p-4 bg-gray-800/90 hover:bg-gray-700 rounded-full transition-colors"
+              className="p-4 bg-white hover:bg-gray-100 rounded-full transition-colors border border-gray-200"
               title={isMuted ? 'Unmute' : 'Mute'}
             >
               {isMuted ? (
@@ -200,7 +200,7 @@ export default function TutorialPage() {
 
             <button
               onClick={() => setIsVideoEnabled(!isVideoEnabled)}
-              className="p-4 bg-gray-800/90 hover:bg-gray-700 rounded-full transition-colors"
+              className="p-4 bg-white hover:bg-gray-100 rounded-full transition-colors border border-gray-200"
               title={isVideoEnabled ? 'Disable Video' : 'Enable Video'}
             >
               {isVideoEnabled ? (
@@ -217,25 +217,25 @@ export default function TutorialPage() {
         </div>
 
         {/* Right: Course Content Section (60%) */}
-        <div className="w-3/5 bg-gray-800 flex flex-col">
-          <div className="p-4 border-b border-gray-700">
-            <h2 className="text-lg font-semibold text-white">Course Content</h2>
+        <div className="w-3/5 bg-white flex flex-col border-l border-gray-200">
+          <div className="p-4 border-b border-gray-200">
+            <h2 className="text-lg font-semibold text-gray-900">Course Content</h2>
             <p className="text-sm text-gray-400">AI-generated lesson with synchronized narration</p>
           </div>
 
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Course Content */}
-            <div className="bg-gray-900 rounded-lg p-6 border border-gray-700">
-              <h3 className="text-xl font-bold text-white mb-4">Chapter Overview</h3>
-              <p className="text-gray-300 leading-relaxed mb-4">
+            <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
+              <h3 className="text-xl font-bold text-gray-900 mb-4">Chapter Overview</h3>
+              <p className="text-gray-700 leading-relaxed mb-4">
                 Welcome to this chapter! In this lesson, we'll explore the fundamental concepts 
                 and build a strong foundation for your understanding.
               </p>
               
               <div className="space-y-4 mt-6">
-                <div className="bg-gray-800 rounded-lg p-4 border-l-4 border-indigo-500">
-                  <h4 className="text-lg font-semibold text-white mb-2">Learning Objectives</h4>
-                  <ul className="list-disc list-inside text-gray-300 space-y-2">
+                <div className="bg-white rounded-lg p-4 border-l-4 border-indigo-500">
+                  <h4 className="text-lg font-semibold text-gray-900 mb-2">Learning Objectives</h4>
+                  <ul className="list-disc list-inside text-gray-700 space-y-2">
                     <li>Understand the core concepts and principles</li>
                     <li>Apply knowledge through practical examples</li>
                     <li>Develop problem-solving skills</li>
@@ -243,9 +243,9 @@ export default function TutorialPage() {
                   </ul>
                 </div>
 
-                <div className="bg-gray-800 rounded-lg p-4 border-l-4 border-purple-500">
-                  <h4 className="text-lg font-semibold text-white mb-2">Key Concepts</h4>
-                  <div className="text-gray-300 space-y-3">
+                <div className="bg-white rounded-lg p-4 border-l-4 border-purple-500">
+                  <h4 className="text-lg font-semibold text-gray-900 mb-2">Key Concepts</h4>
+                  <div className="text-gray-700 space-y-3">
                     <p>
                       <span className="font-semibold text-indigo-400">Concept 1:</span> Introduction to the fundamental 
                       principles that form the basis of this topic.
@@ -261,16 +261,16 @@ export default function TutorialPage() {
                   </div>
                 </div>
 
-                <div className="bg-gray-800 rounded-lg p-4 border-l-4 border-green-500">
-                  <h4 className="text-lg font-semibold text-white mb-2">Practice Examples</h4>
+                <div className="bg-white rounded-lg p-4 border-l-4 border-green-500">
+                  <h4 className="text-lg font-semibold text-gray-900 mb-2">Practice Examples</h4>
                   <div className="space-y-3">
-                    <div className="bg-gray-900 rounded p-3">
-                      <p className="text-sm font-mono text-green-400 mb-2">Example 1:</p>
-                      <p className="text-gray-300">Step-by-step walkthrough of a sample problem...</p>
+                    <div className="bg-gray-50 rounded p-3">
+                      <p className="text-sm font-mono text-green-600 mb-2">Example 1:</p>
+                      <p className="text-gray-700">Step-by-step walkthrough of a sample problem...</p>
                     </div>
-                    <div className="bg-gray-900 rounded p-3">
-                      <p className="text-sm font-mono text-green-400 mb-2">Example 2:</p>
-                      <p className="text-gray-300">Another practical application to solidify understanding...</p>
+                    <div className="bg-gray-50 rounded p-3">
+                      <p className="text-sm font-mono text-green-600 mb-2">Example 2:</p>
+                      <p className="text-gray-700">Another practical application to solidify understanding...</p>
                     </div>
                   </div>
                 </div>
@@ -293,9 +293,9 @@ export default function TutorialPage() {
             </div>
 
             {/* Additional Content Sections */}
-            <div className="bg-gray-900 rounded-lg p-6 border border-gray-700">
-              <h3 className="text-xl font-bold text-white mb-4">Summary & Next Steps</h3>
-              <p className="text-gray-300 leading-relaxed mb-4">
+            <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
+              <h3 className="text-xl font-bold text-gray-900 mb-4">Summary & Next Steps</h3>
+              <p className="text-gray-700 leading-relaxed mb-4">
                 Great job completing this lesson! You've learned the essential concepts and 
                 practiced with real examples.
               </p>
@@ -313,9 +313,9 @@ export default function TutorialPage() {
       </div>
 
       {/* Features Info Bar */}
-      <div className="bg-gray-800 border-t border-gray-700 px-6 py-3">
+      <div className="bg-white border-t border-gray-200 px-6 py-3">
         <div className="flex items-center justify-between text-sm">
-          <div className="flex items-center gap-6 text-gray-400">
+          <div className="flex items-center gap-6 text-gray-600">
             <span>🎭 Photorealistic Avatar</span>
             <span>🗣️ Voice Interaction</span>
             <span>🧠 AI-Powered Tutoring</span>
