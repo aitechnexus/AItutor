@@ -1,0 +1,448 @@
+openapi: 3.1.0
+info:
+  title: AI Interactive Tutor - MCP Tool Schema
+  version: 1.0.0
+  description: |
+    OpenAPI-style schema for MCP tools used by the AI Interactive Tutor.
+    All tools enforce tenant isolation, role-based access, and quota limits.
+
+servers:
+  - url: https://mcp.momteach.ai/v1
+    description: MCP Control Plane Gateway
+
+security:
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token with {tenant_id, user_id, role, session_id}
+
+  schemas:
+    TenantContext:
+      type: object
+      required: [tenant_id, user_id, session_id]
+      properties:
+        tenant_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        session_id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [student, teacher, admin, superadmin]
+
+    ToolResponse:
+      type: object
+      required: [status, request_id]
+      properties:
+        status:
+          type: string
+          enum: [success, error]
+        request_id:
+          type: string
+          format: uuid
+        result:
+          type: object
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            retry_allowed:
+              type: boolean
+
+paths:
+  # ==========================================
+  # LEARNING TOOLS (Student-Facing)
+  # ==========================================
+  
+  /tools/open_lesson:
+    post:
+      summary: Open a specific lesson slide
+      operationId: openLesson
+      tags: [Learning Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slide_id]
+              properties:
+                slide_id:
+                  type: string
+                transition:
+                  type: string
+                  enum: [fade, slide, zoom, none]
+                  default: fade
+      responses:
+        '200':
+          description: Slide opened successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 0}
+
+  /tools/play_animation:
+    post:
+      summary: Play an interactive animation
+      operationId: playAnimation
+      tags: [Learning Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [animation_id]
+              properties:
+                animation_id:
+                  type: string
+                speed:
+                  type: number
+                  minimum: 0.5
+                  maximum: 2.0
+                  default: 1.0
+                loop:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: Animation started
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 0}
+
+  /tools/start_quiz:
+    post:
+      summary: Start an interactive quiz
+      operationId: startQuiz
+      tags: [Learning Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quiz_id]
+              properties:
+                quiz_id:
+                  type: string
+                difficulty:
+                  type: string
+                  enum: [easy, medium, hard]
+                  default: medium
+                time_limit:
+                  type: integer
+                  minimum: 30
+                  maximum: 3600
+      responses:
+        '200':
+          description: Quiz started
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 1}
+
+  /tools/generate_practice:
+    post:
+      summary: Generate practice problems
+      operationId: generatePractice
+      tags: [Learning Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [level, topic, count]
+              properties:
+                level:
+                  type: integer
+                  minimum: 1
+                  maximum: 12
+                topic:
+                  type: string
+                count:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+                style:
+                  type: string
+                  enum: [multiple_choice, fill_blank, short_answer, mixed]
+                  default: mixed
+      responses:
+        '200':
+          description: Practice problems generated
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 5}
+
+  /tools/hint:
+    post:
+      summary: Provide a hint without revealing answer
+      operationId: provideHint
+      tags: [Learning Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [problem_id]
+              properties:
+                problem_id:
+                  type: string
+                step:
+                  type: integer
+                  minimum: 1
+                style:
+                  type: string
+                  enum: [leading_question, example, visual, analogy]
+                  default: leading_question
+      responses:
+        '200':
+          description: Hint provided
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 0}
+
+  /tools/evaluate_answer:
+    post:
+      summary: Evaluate student's answer
+      operationId: evaluateAnswer
+      tags: [Learning Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [problem_id, student_response]
+              properties:
+                problem_id:
+                  type: string
+                student_response:
+                  type: string
+                provide_feedback:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: Answer evaluated
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 1}
+
+  # ==========================================
+  # SESSION SUPPORT TOOLS
+  # ==========================================
+
+  /tools/summarize_session:
+    post:
+      summary: Generate session summary
+      operationId: summarizeSession
+      tags: [Session Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [audience]
+              properties:
+                audience:
+                  type: string
+                  enum: [student, parent, teacher]
+                include_practice:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: Summary generated
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 2}
+
+  /tools/create_homework_pack:
+    post:
+      summary: Create practice worksheet
+      operationId: createHomeworkPack
+      tags: [Session Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [difficulty, time_budget, topics]
+              properties:
+                difficulty:
+                  type: string
+                  enum: [easy, medium, hard]
+                time_budget:
+                  type: integer
+                  minimum: 10
+                  maximum: 120
+                topics:
+                  type: array
+                  items: {type: string}
+                  minItems: 1
+                  maxItems: 5
+      responses:
+        '200':
+          description: Homework pack created
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 10}
+
+  /tools/schedule_next_session:
+    post:
+      summary: Schedule follow-up session
+      operationId: scheduleNextSession
+      tags: [Session Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [preferred_time, duration]
+              properties:
+                preferred_time:
+                  type: string
+                  format: date-time
+                duration:
+                  type: integer
+                  minimum: 15
+                  maximum: 120
+                focus_topics:
+                  type: array
+                  items: {type: string}
+      responses:
+        '200':
+          description: Session scheduled
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 0}
+
+  # ==========================================
+  # CONTENT AUTHORING TOOLS (Admin/Teacher)
+  # ==========================================
+
+  /tools/create_course_module:
+    post:
+      summary: Create new course module
+      operationId: createCourseModule
+      tags: [Content Authoring]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, grade_level, subject, learning_objectives]
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 200
+                grade_level:
+                  type: integer
+                  minimum: 1
+                  maximum: 12
+                subject:
+                  type: string
+                learning_objectives:
+                  type: array
+                  items: {type: string}
+                  minItems: 1
+                  maxItems: 10
+      responses:
+        '200':
+          description: Module created
+      x-role-required: [teacher, admin]
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 0}
+
+  /tools/upload_assets:
+    post:
+      summary: Upload course assets
+      operationId: uploadAssets
+      tags: [Content Authoring]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [asset_type, file]
+              properties:
+                asset_type:
+                  type: string
+                  enum: [photo, voice, video, document, animation]
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Asset uploaded
+      x-role-required: [teacher, admin]
+      x-tenant-scoped: true
+      x-audit: true
+      x-storage-quota: true
+
+  /tools/approve_publish:
+    post:
+      summary: Approve content for publication
+      operationId: approvePublish
+      tags: [Content Authoring]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version_id]
+              properties:
+                version_id:
+                  type: string
+                  format: uuid
+                review_notes:
+                  type: string
+                  maxLength: 1000
+      responses:
+        '200':
+          description: Content approved
+      x-role-required: [admin]
+      x-tenant-scoped: true
+      x-audit: true
+      x-quota-cost: {credits: 0}
+
+tags:
+  - name: Learning Tools
+    description: Student-facing tools for interactive learning
+  - name: Session Tools
+    description: Tools for session management and reporting
+  - name: Content Authoring
+    description: Admin/teacher tools for content creation
+
+x-guardrails:
+  tenant-isolation: Every tool call includes {tenant_id, user_id, session_id}
+  role-based-access: Tools restricted by user role
+  quota-enforcement: Tools with quota_cost check entitlements first
+  audit-logging: All tool calls logged with full context
+  fail-closed: Any validation failure blocks tool execution

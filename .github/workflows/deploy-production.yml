@@ -1,0 +1,390 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - '.gitignore'
+  
+  # Allow manual deployment
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+
+env:
+  AWS_REGION: us-west-2
+  ECR_REPOSITORY_BACKEND: momteach/backend
+  ECR_REPOSITORY_FRONTEND: momteach/frontend
+
+jobs:
+  # Test and validate code
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      
+      # Backend tests
+      - name: Install Python dependencies
+        run: |
+          cd backend
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio pytest-cov hypothesis
+      
+      - name: Run backend tests
+        run: |
+          cd backend
+          python -m pytest tests/ -v --cov=app --cov-report=xml --cov-report=term-missing
+        env:
+          REDIS_URL: redis://localhost:6379
+          DATABRICKS_SERVER_HOSTNAME: test.databricks.com
+          DATABRICKS_HTTP_PATH: /sql/1.0/warehouses/test
+          DATABRICKS_ACCESS_TOKEN: test-token
+          DATABRICKS_CATALOG: test_catalog
+          DATABRICKS_SCHEMA: test_schema
+      
+      # Frontend tests
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm ci
+      
+      - name: Run frontend tests
+        run: |
+          cd frontend
+          npm run test:ci
+      
+      - name: Run frontend build
+        run: |
+          cd frontend
+          npm run build
+      
+      # Security scanning
+      - name: Run security scan
+        uses: github/super-linter@v5
+        env:
+          DEFAULT_BRANCH: main
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VALIDATE_PYTHON_BLACK: false
+          VALIDATE_PYTHON_FLAKE8: true
+          VALIDATE_TYPESCRIPT_ES: true
+          VALIDATE_DOCKERFILE_HADOLINT: true
+  
+  # Build and push Docker images
+  build:
+    name: Build and Push Images
+    runs-on: ubuntu-latest
+    needs: test
+    outputs:
+      backend-image: ${{ steps.build-backend.outputs.image }}
+      frontend-image: ${{ steps.build-frontend.outputs.image }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      # Build and push backend image
+      - name: Build and push backend image
+        id: build-backend
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_BACKEND }}:latest
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_BACKEND }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+      
+      # Build and push frontend image
+      - name: Build and push frontend image
+        id: build-frontend
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_FRONTEND }}:latest
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_FRONTEND }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+          build-args: |
+            VITE_API_URL=https://api.momteach.ai
+            VITE_LIVEKIT_URL=${{ secrets.LIVEKIT_URL }}
+      
+      - name: Set image outputs
+        run: |
+          echo "image=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_BACKEND }}:${{ github.sha }}" >> $GITHUB_OUTPUT
+        id: backend-image
+      
+      - name: Set frontend image output
+        run: |
+          echo "image=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY_FRONTEND }}:${{ github.sha }}" >> $GITHUB_OUTPUT
+        id: frontend-image
+  
+  # Deploy infrastructure with Terraform
+  terraform:
+    name: Deploy Infrastructure
+    runs-on: ubuntu-latest
+    needs: build
+    environment: production
+    
+    defaults:
+      run:
+        working-directory: terraform
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+      
+      - name: Terraform Init
+        run: terraform init
+      
+      - name: Terraform Validate
+        run: terraform validate
+      
+      - name: Terraform Plan
+        run: |
+          terraform plan \
+            -var="backend_image=${{ needs.build.outputs.backend-image }}" \
+            -var="frontend_image=${{ needs.build.outputs.frontend-image }}" \
+            -var="databricks_server_hostname=${{ secrets.DATABRICKS_SERVER_HOSTNAME }}" \
+            -var="databricks_http_path=${{ secrets.DATABRICKS_HTTP_PATH }}" \
+            -var="livekit_url=${{ secrets.LIVEKIT_URL }}" \
+            -var="ssl_certificate_arn=${{ secrets.SSL_CERTIFICATE_ARN }}" \
+            -var="domain_name=${{ secrets.DOMAIN_NAME }}" \
+            -out=tfplan
+      
+      - name: Terraform Apply
+        run: terraform apply -auto-approve tfplan
+      
+      - name: Get Terraform Outputs
+        id: terraform-outputs
+        run: |
+          echo "alb_dns_name=$(terraform output -raw alb_dns_name)" >> $GITHUB_OUTPUT
+          echo "cloudfront_domain=$(terraform output -raw cloudfront_domain_name)" >> $GITHUB_OUTPUT
+  
+  # Update secrets in AWS Secrets Manager
+  update-secrets:
+    name: Update Secrets
+    runs-on: ubuntu-latest
+    needs: terraform
+    environment: production
+    
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Update Databricks token
+        run: |
+          aws secretsmanager update-secret \
+            --secret-id momteach-production-databricks-token \
+            --secret-string "${{ secrets.DATABRICKS_ACCESS_TOKEN }}"
+      
+      - name: Update AI service API keys
+        run: |
+          aws secretsmanager update-secret \
+            --secret-id momteach-production-gemini-api-key \
+            --secret-string "${{ secrets.GEMINI_API_KEY }}"
+          
+          aws secretsmanager update-secret \
+            --secret-id momteach-production-livekit-api-key \
+            --secret-string "${{ secrets.LIVEKIT_API_KEY }}"
+          
+          aws secretsmanager update-secret \
+            --secret-id momteach-production-livekit-api-secret \
+            --secret-string "${{ secrets.LIVEKIT_API_SECRET }}"
+          
+          aws secretsmanager update-secret \
+            --secret-id momteach-production-deepgram-api-key \
+            --secret-string "${{ secrets.DEEPGRAM_API_KEY }}"
+          
+          aws secretsmanager update-secret \
+            --secret-id momteach-production-cartesia-api-key \
+            --secret-string "${{ secrets.CARTESIA_API_KEY }}"
+          
+          aws secretsmanager update-secret \
+            --secret-id momteach-production-hedra-api-key \
+            --secret-string "${{ secrets.HEDRA_API_KEY }}"
+  
+  # Deploy application to ECS
+  deploy:
+    name: Deploy Application
+    runs-on: ubuntu-latest
+    needs: [build, terraform, update-secrets]
+    environment: production
+    
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Update ECS service
+        run: |
+          aws ecs update-service \
+            --cluster momteach-production-cluster \
+            --service momteach-production-service \
+            --force-new-deployment
+      
+      - name: Wait for deployment to complete
+        run: |
+          aws ecs wait services-stable \
+            --cluster momteach-production-cluster \
+            --services momteach-production-service
+      
+      - name: Get service status
+        run: |
+          aws ecs describe-services \
+            --cluster momteach-production-cluster \
+            --services momteach-production-service \
+            --query 'services[0].{Status:status,Running:runningCount,Desired:desiredCount}'
+  
+  # Setup Databricks workspace
+  setup-databricks:
+    name: Setup Databricks
+    runs-on: ubuntu-latest
+    needs: deploy
+    environment: production
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install Databricks dependencies
+        run: |
+          pip install databricks-sql-connector databricks-sdk
+      
+      - name: Run Databricks setup
+        run: |
+          python scripts/setup-databricks-workspace.py
+        env:
+          DATABRICKS_SERVER_HOSTNAME: ${{ secrets.DATABRICKS_SERVER_HOSTNAME }}
+          DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+          DATABRICKS_ACCESS_TOKEN: ${{ secrets.DATABRICKS_ACCESS_TOKEN }}
+          DATABRICKS_CATALOG: momteach_platform
+          DATABRICKS_SCHEMA: production
+  
+  # Health checks and notifications
+  health-check:
+    name: Health Check
+    runs-on: ubuntu-latest
+    needs: [deploy, setup-databricks]
+    
+    steps:
+      - name: Wait for application to be ready
+        run: sleep 60
+      
+      - name: Health check - API
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" https://api.momteach.ai/health)
+          if [ $response -eq 200 ]; then
+            echo "✅ API health check passed"
+          else
+            echo "❌ API health check failed with status $response"
+            exit 1
+          fi
+      
+      - name: Health check - Frontend
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" https://momteach.ai)
+          if [ $response -eq 200 ]; then
+            echo "✅ Frontend health check passed"
+          else
+            echo "❌ Frontend health check failed with status $response"
+            exit 1
+          fi
+      
+      - name: Notify deployment success
+        if: success()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: success
+          text: '🚀 Production deployment successful!'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      
+      - name: Notify deployment failure
+        if: failure()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: failure
+          text: '❌ Production deployment failed!'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

@@ -1,0 +1,309 @@
+{
+    "mcp_version": "1.0",
+    "server": {
+        "name": "aitutor-mcp",
+        "version": "1.0.0",
+        "description": "AITutor Multi-Tenant MCP Server"
+    },
+    "settings": {
+        "host": "0.0.0.0",
+        "port": 8001,
+        "protocol": "http",
+        "cors_origins": [
+            "http://localhost:3000",
+            "https://app.aitutor.com"
+        ],
+        "debug_mode": true,
+        "max_connections": 100,
+        "request_timeout_seconds": 60
+    },
+    "authentication": {
+        "type": "bearer",
+        "token_endpoint": "/api/v1/auth/token",
+        "api_key_header": "X-API-Key",
+        "tenant_header": "X-Tenant-ID"
+    },
+    "providers": {
+        "aws_bedrock": {
+            "enabled": true,
+            "region": "us-east-1",
+            "models": {
+                "claude_3_sonnet": {
+                    "model_id": "anthropic.claude-3-sonnet-20240229-v1:0",
+                    "max_tokens": 4096,
+                    "temperature": 0.7
+                },
+                "claude_3_haiku": {
+                    "model_id": "anthropic.claude-3-haiku-20240307-v1:0",
+                    "max_tokens": 4096,
+                    "temperature": 0.7
+                },
+                "titan": {
+                    "model_id": "amazon.titan-text-express-v1",
+                    "max_tokens": 8192,
+                    "temperature": 0.7
+                }
+            }
+        },
+        "azure_openai": {
+            "enabled": false,
+            "endpoint": "",
+            "api_version": "2024-02-15-preview",
+            "models": {
+                "gpt4": {
+                    "deployment_name": "gpt-4-turbo",
+                    "max_tokens": 4096
+                },
+                "gpt35": {
+                    "deployment_name": "gpt-35-turbo",
+                    "max_tokens": 4096
+                }
+            }
+        },
+        "databricks": {
+            "enabled": false,
+            "endpoint": "",
+            "models": {}
+        }
+    },
+    "tools": [
+        {
+            "name": "generate_course",
+            "description": "Generate a complete educational course using AI",
+            "enabled": true,
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "subject": {
+                        "type": "string",
+                        "description": "Subject area for the course"
+                    },
+                    "grade_level": {
+                        "type": "string",
+                        "description": "Target grade level",
+                        "enum": [
+                            "elementary",
+                            "middle_school",
+                            "high_school",
+                            "college"
+                        ]
+                    },
+                    "num_chapters": {
+                        "type": "integer",
+                        "description": "Number of chapters",
+                        "default": 5
+                    },
+                    "slides_per_chapter": {
+                        "type": "integer",
+                        "description": "Slides per chapter",
+                        "default": 10
+                    }
+                },
+                "required": [
+                    "subject",
+                    "grade_level"
+                ]
+            }
+        },
+        {
+            "name": "generate_quiz",
+            "description": "Generate quiz questions for assessment",
+            "enabled": true,
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "topic": {
+                        "type": "string",
+                        "description": "Topic for the quiz"
+                    },
+                    "difficulty": {
+                        "type": "string",
+                        "enum": [
+                            "easy",
+                            "medium",
+                            "hard"
+                        ],
+                        "default": "medium"
+                    },
+                    "num_questions": {
+                        "type": "integer",
+                        "default": 10
+                    },
+                    "question_types": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "multiple_choice",
+                                "true_false",
+                                "short_answer",
+                                "essay"
+                            ]
+                        },
+                        "default": [
+                            "multiple_choice"
+                        ]
+                    }
+                },
+                "required": [
+                    "topic"
+                ]
+            }
+        },
+        {
+            "name": "tutor_chat",
+            "description": "Interactive tutoring conversation",
+            "enabled": true,
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Student message"
+                    },
+                    "course_id": {
+                        "type": "string",
+                        "description": "Optional course context"
+                    },
+                    "session_id": {
+                        "type": "string",
+                        "description": "Tutoring session ID"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            }
+        },
+        {
+            "name": "explain_concept",
+            "description": "Explain a concept at appropriate level",
+            "enabled": true,
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "concept": {
+                        "type": "string"
+                    },
+                    "context": {
+                        "type": "string"
+                    },
+                    "level": {
+                        "type": "string",
+                        "enum": [
+                            "beginner",
+                            "intermediate",
+                            "advanced"
+                        ],
+                        "default": "beginner"
+                    }
+                },
+                "required": [
+                    "concept"
+                ]
+            }
+        }
+    ],
+    "resources": [
+        {
+            "uri": "course://{course_id}",
+            "name": "Course Content",
+            "description": "Access course content and structure",
+            "mimeType": "application/json"
+        },
+        {
+            "uri": "session://{session_id}",
+            "name": "Tutoring Session",
+            "description": "Access tutoring session history",
+            "mimeType": "application/json"
+        },
+        {
+            "uri": "user://{user_id}/progress",
+            "name": "User Progress",
+            "description": "Access user learning progress",
+            "mimeType": "application/json"
+        }
+    ],
+    "prompts": [
+        {
+            "name": "course_generation",
+            "description": "Template for course generation",
+            "arguments": [
+                {
+                    "name": "subject",
+                    "required": true
+                },
+                {
+                    "name": "grade_level",
+                    "required": true
+                },
+                {
+                    "name": "learning_objectives",
+                    "required": false
+                }
+            ]
+        },
+        {
+            "name": "tutoring_session",
+            "description": "Template for tutoring interactions",
+            "arguments": [
+                {
+                    "name": "student_question",
+                    "required": true
+                },
+                {
+                    "name": "subject_context",
+                    "required": false
+                },
+                {
+                    "name": "difficulty_level",
+                    "required": false
+                }
+            ]
+        }
+    ],
+    "rate_limiting": {
+        "enabled": true,
+        "strategies": [
+            {
+                "name": "per_tenant",
+                "limit": 1000,
+                "window_seconds": 3600
+            },
+            {
+                "name": "per_user",
+                "limit": 100,
+                "window_seconds": 3600
+            },
+            {
+                "name": "per_tool",
+                "limits": {
+                    "generate_course": {
+                        "limit": 10,
+                        "window_seconds": 3600
+                    },
+                    "generate_quiz": {
+                        "limit": 50,
+                        "window_seconds": 3600
+                    },
+                    "tutor_chat": {
+                        "limit": 500,
+                        "window_seconds": 3600
+                    }
+                }
+            }
+        ]
+    },
+    "logging": {
+        "level": "INFO",
+        "format": "json",
+        "include_request_body": false,
+        "include_response_body": false,
+        "mask_sensitive_fields": [
+            "password",
+            "api_key",
+            "token",
+            "secret"
+        ]
+    }
+}

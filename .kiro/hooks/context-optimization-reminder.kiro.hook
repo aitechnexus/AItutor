@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Context Optimization Reminder",
+  "description": "Reminds agent to use efficient context management strategies on every prompt",
+  "version": "1.0.0",
+  "when": {
+    "type": "promptSubmit"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "CONTEXT OPTIMIZATION RULES (apply silently):\n\n1. BEFORE READING FILES:\n   ✓ Check conversation history first\n   ✓ Use readCode for structure (not readFile)\n   ✓ Read files ONCE per session only\n   ✓ Never re-read to verify changes\n\n2. EFFICIENT OPERATIONS:\n   ✓ Batch multiple changes together\n   ✓ Trust tool success messages\n   ✓ Use getDiagnostics (not bash compile)\n   ✓ Reference previous responses\n\n3. DOCUMENTATION:\n   ✓ Update existing docs (don't create new)\n   ✓ Keep summaries minimal (2-3 sentences)\n   ✓ No bullet lists in summaries\n   ✓ Archive completion reports immediately\n\n4. CLEANUP AWARENESS:\n   ✓ After completing features, archive *_COMPLETE.md\n   ✓ Move screenshots to docs/screenshots/\n   ✓ Remove temporary files\n   ✓ Keep root directory clean\n\nAPPLY AUTOMATICALLY - No need to mention these rules in responses."
+  }
+}

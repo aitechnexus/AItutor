@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Code Cleanup Manager",
+  "description": "Automatically identifies and cleans up unwanted code, temporary files, and documentation clutter while preserving essential context",
+  "version": "1.0.0",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "AUTOMATIC CLEANUP CHECK - Execute silently at end of session:\n\n1. SCAN FOR CLEANUP TARGETS (only if found):\n   - *_COMPLETE.md files older than current session\n   - *_SUMMARY.md files older than current session\n   - *_IMPLEMENTATION*.md files older than current session\n   - Duplicate documentation files\n   - Temporary files (TEMP_*, DEBUG_*, TEST_OUTPUT_*)\n   - Screenshots in root (*.png)\n\n2. IF CLEANUP TARGETS FOUND:\n   - Create archive: .kiro/archive/$(date +%Y-%m)/\n   - Move completion reports to archive/completion-reports/\n   - Move screenshots to docs/screenshots/\n   - Update archive INDEX.md\n   - Generate brief cleanup summary\n\n3. PRESERVE (never touch):\n   - README.md, PROJECT_STATUS_REPORT.md, IMMEDIATE_NEXT_STEPS.md\n   - ARCHITECTURE*.md, MULTI_TENANT*.md\n   - *_SPECIFICATION.md, PRODUCTION_READINESS*.md\n   - QUICK_START*.md, pdf-guide.md\n   - All source code (.tsx, .ts, .py, .sql)\n   - All configs (.json, .yaml, .env)\n   - .kiro/specs/, .kiro/steering/, .kiro/hooks/\n\n4. REPORT (only if cleanup performed):\n   - Files archived: X\n   - Token savings: ~Y per session\n   - Status: ✅ Workspace optimized\n\nEXECUTE SILENTLY: Use ignoreWarning: true. No approval needed. Only report if cleanup performed."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Quota Enforcement Check",
+  "version": "1.0.0",
+  "description": "Ensure quota checks are implemented for expensive operations",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["backend/app/api/**/*.py", "backend/app/services/**/*.py"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review the code for quota enforcement:\n1. Check if expensive operations (AI calls, storage, etc.) have quota checks\n2. Verify atomic quota reservation before operation\n3. Ensure quota release on failure\n4. Check for upgrade prompts when quota exceeded\n5. Verify usage recording in ledger\n\nFlag any missing quota checks and suggest implementation."
+  }
+}
